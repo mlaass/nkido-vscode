@@ -24,18 +24,21 @@ export function activate(context: vscode.ExtensionContext) {
       getCliPath: () => readConfig().cliPath,
       getSampleRate: () => readConfig().sampleRate,
       getBufferSize: () => readConfig().bufferSize,
+      getSampleBanks: () => readConfig().sampleBanks,
     },
     diagnosticCollection,
   );
 
-  // Restart serve when settings that affect the spawned process change so the
-  // user doesn't need to reload the window after pointing at a new binary.
+  // Restart serve when settings that affect the spawned process or its
+  // initial bank registration change, so the user doesn't need to reload the
+  // window after pointing at a new binary or adding a sample bank.
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (
         e.affectsConfiguration("nkido.cliPath") ||
         e.affectsConfiguration("nkido.audio.sampleRate") ||
-        e.affectsConfiguration("nkido.audio.bufferSize")
+        e.affectsConfiguration("nkido.audio.bufferSize") ||
+        e.affectsConfiguration("nkido.sampleBanks")
       ) {
         log("nkido config changed; shutting down serve so next command respawns with new settings");
         serveManager?.shutdown();
@@ -55,6 +58,9 @@ export function activate(context: vscode.ExtensionContext) {
           break;
         case "stopped":
           log("playback stopped");
+          break;
+        case "bank_registered":
+          log(`registered sample bank: ${event.uri} (${event.sample_count} samples)`);
           break;
         case "error":
           log(`serve error: ${event.message}`);

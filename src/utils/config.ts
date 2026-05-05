@@ -6,6 +6,7 @@ export interface NkidoConfig {
   sampleRate: number;
   bufferSize: number;
   diagnosticsEnabled: boolean;
+  sampleBanks: string[];
 }
 
 export function readConfig(): NkidoConfig {
@@ -16,5 +17,6 @@ export function readConfig(): NkidoConfig {
     sampleRate: c.get<number>("audio.sampleRate") ?? 48000,
     bufferSize: c.get<number>("audio.bufferSize") ?? 128,
     diagnosticsEnabled: c.get<boolean>("diagnostics.enabled") ?? true,
+    sampleBanks: c.get<string[]>("sampleBanks") ?? [],
   };
 }

@@ -117,6 +117,14 @@
           "type": "boolean",
           "default": true,
           "description": "Show compiler errors as squiggly underlines and in the Problems panel."
+        },
+        "nkido.sampleBanks": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "description": "Sample-bank manifest URIs sent to `nkido-cli serve` via the `load_bank` command before any patch is loaded. Without this, sample patches like `s\"bd hh\"` print 'sample not found in any loaded bank' and play silence. Examples: 'file:///path/to/strudel.json', 'github:tidalcycles/Dirt-Samples', 'https://example.com/strudel.json'."
         }
       }
     }

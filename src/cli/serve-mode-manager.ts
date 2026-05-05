@@ -9,12 +9,19 @@ export type ServeEvent =
   | (NkidoDiagnostic & { event: "diagnostic" })
   | { event: "stopped" }
   | { event: "param_changed"; name: string; value: number; ok: boolean }
+  | { event: "bank_registered"; uri: string; sample_count: number }
   | { event: "error"; message: string };
 
 export interface ServeOptions {
   getCliPath: () => string;
   getSampleRate: () => number;
   getBufferSize: () => number;
+  /**
+   * Sample-bank manifest URIs to register with the serve process the first
+   * time it boots. Without these, any patch using `s"..."` produces the
+   * runtime warning 'sample not found in any loaded bank' and plays silence.
+   */
+  getSampleBanks: () => string[];
 }
 
 type EventHandler = (event: ServeEvent) => void;
@@ -83,6 +90,17 @@ export class ServeModeManager {
       log(`serve process exited (code=${code}, signal=${signal ?? "none"})`);
       this.proc = null;
     });
+
+    // Register configured sample banks immediately so the first patch the user
+    // evaluates can resolve sample names. Without this, sample patches play
+    // silence and only print a warning to stderr (visible in the Output
+    // channel) — the user has no way to register banks otherwise, since the
+    // serve process is launched without --bank flags.
+    for (const uri of this.opts.getSampleBanks()) {
+      log(`registering sample bank: ${uri}`);
+      this.send({ cmd: "load_bank", uri });
+    }
+
     return true;
   }
 
